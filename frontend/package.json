@@ -1,0 +1,122 @@
+{
+  "name": "paisa-lens",
+  "version": "1.0.0",
+  "description": "Privacy-preserving UPI & SMS receipt auto-categorizer",
+  "keywords": [
+    "pwa",
+    "finance",
+    "privacy",
+    "upi",
+    "sms-parser",
+    "offline"
+  ],
+  "author": "PaisaLens",
+  "license": "MIT",
+  "homepage": ".",
+  "offline": true,
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "build:analyze": "vite build && vite-bundle-analyzer dist",
+    "lint": "eslint src --ext .ts,.tsx",
+    "lint:fix": "eslint src --ext .ts,.tsx --fix",
+    "format": "prettier --write \"src/**/*.{ts,tsx,json,css,md}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,json,css,md}\"",
+    "type-check": "tsc --noEmit",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:ui": "vitest ui",
+    "docs:generate": "typedoc --out docs/api src",
+    "clean": "rm -rf dist",
+    "install:backend": "pip install -r ../backend/requirements.txt"
+  },
+  "dependencies": {
+    "@reduxjs/toolkit": "^2.2.0",
+    "classnames": "^3.3.0",
+    "dexie": "^4.0.8",
+    "idb": "^8.0.0",
+    "lucide-react": "^0.445.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-hot-toast": "^2.4.2",
+    "react-router-dom": "^6.26.2",
+    "recharts": "^2.13.3"
+  },
+  "devDependencies": {
+    "@types/lucide-react": "^0.445.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^6.0.0",
+    "@vitest/coverage-c8": "^2.1.0",
+    "@vitest/coverage-v8": "^2.1.0",
+    "@vitest/ui": "^2.1.0",
+    "@xenova/transformers": "^2.0.0",
+    "@axe-core/react": "^4.9.0",
+    "@eslint/js": "^9.30.0",
+    "eslint": "^9.30.0",
+    "eslint-config-prettier": "^9.2.0",
+    "eslint-plugin-react": "^7.37.0",
+    "eslint-plugin-react-hooks": "^4.6.2",
+    "happy-dom": "^13.0.0",
+    "jsdom": "^25.0.1",
+    "ms": "^2.0.0",
+    "onnxruntime-web": "^2.0.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.7.3",
+    "vite-plugin-pwa": "^0.20.0",
+    "vitest": "^2.1.0",
+    "vite-plugin-webgpu": "^1.0.0",
+    "vite-tsconfig-paths": "^5.0.1"
+  },
+  "eslintConfig": {
+    "root": true,
+    "extends": [
+      "eslint:recommended",
+      "plugin:react/recommended",
+      "prettier"
+    ],
+    "parserOptions": {
+      "ecmaVersion": 2022,
+      "sourceType": "module",
+      "ecmaFeatures": {
+        "jsx": true
+      }
+    },
+    "settings": {
+      "react": {
+        "version": "detect"
+      }
+    },
+    "rules": {
+      "react/react-in-jsx-scope": "off",
+      "react/prop-types": "off"
+    }
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "trailingComma": "es5",
+    "tabWidth": 2,
+    "printWidth": 80
+  },
+  "vitest": {
+    "environment": "happy-dom",
+    "globals": true,
+    "setupFiles": ["./src/setupTests.ts"],
+    "include": ["src/**/*.test.{ts,tsx}"],
+    "coverage": {
+      "reporter": ["text", "html", "lcov"],
+      "exclude": [
+        "node_modules/",
+        "src/assets/",
+        "**/*.test.ts",
+        "**/*.test.tsx"
+      ]
+    }
+  }
+}

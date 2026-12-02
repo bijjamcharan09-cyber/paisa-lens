@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 255 255 255;
+    --foreground: 0 0 0;
+    --card: 255 255 255;
+    --card-foreground: 0 0 0;
+    --popover: 255 255 255;
+    --popover-foreground: 0 0 0;
+    --primary: 59 130 246;
+    --primary-foreground: 255 255 255;
+    --secondary: 244 244 245;
+    --secondary-foreground: 0 0 0;
+    --muted: 244 244 245;
+    --muted-foreground: 100 100 100;
+    --accent: 229 231 235;
+    --accent-foreground: 0 0 0;
+    --destructive: 230 41 55;
+    --destructive-foreground: 255 255 255;
+    --border: 235 235 235;
+    --input: 224 224 224;
+    --ring: 59 130 246;
+    --toast-bg: 255 255 255;
+    --toast-text: 0 0 0;
+  }
+
+  .dark {
+    --background: 22 22 22;
+    --foreground: 248 248 248;
+    --card: 33 33 33;
+    --card-foreground: 248 248 248;
+    --popover: 33 33 33;
+    --popover-foreground: 248 248 248;
+    --secondary: 39 40 45;
+    --secondary-foreground: 248 248 248;
+    --muted: 26 26 26;
+    --muted-foreground: 150 150 150;
+    --accent: 55 65 81;
+    --accent-foreground: 248 248 248;
+    --destructive: 245 235 235;
+    --destructive-foreground: 222 38 38;
+    --border: 55 65 81;
+    --input: 44 47 54;
+    --ring: 91 94 100;
+    --toast-bg: 33 33 33;
+    --toast-text: 248 248 248;
+  }
+}
+
+* {
+  @apply border-border;
+}
+
+body {
+  @apply bg-background text-foreground antialiased;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Remove default button styles */
+button {
+  @apply font-inherit;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-muted;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-foreground/20 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-foreground/30;
+}
