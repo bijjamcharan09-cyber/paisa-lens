@@ -3,7 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/Button';
 import { TransactionForm } from '@/components/transactions/TransactionForm';
 import { Transaction, Category, PaymentMethod, TransactionStatus, TransactionType, SortOption } from '@/types';
-import { calculateAmount, formatCurrency } from '@/services/calculations';
+import { calculateAmount } from '@/services/calculations';
+import { db } from '@/core/database/db';
 import { Plus, Search, Filter, ArrowUpDown, AlertCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
