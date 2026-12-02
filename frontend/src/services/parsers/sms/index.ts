@@ -1,11 +1,29 @@
 /** SMS Parser Service for PaisaLens */
 
-import { SmsMessage, Transaction, TransactionType, TransactionStatus } from '@/types';
+import { SmsMessage, TransactionType } from '@/types';
+
+export type LegacySmsStatus = 'success' | 'pending' | 'failed';
+
+export interface ParsedSmsTransaction {
+  amount: number;
+  currency: string;
+  type: TransactionType;
+  date: string;
+  time: string;
+  merchant: string;
+  category: string;
+  referenceId: string;
+  bank: string;
+  status: LegacySmsStatus;
+  isVerified: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface SmsParseResult {
-  transaction?: Omit<Transaction, 'id' | 'isVerified' | 'createdAt' | 'updatedAt'>;
+  transaction?: ParsedSmsTransaction;
   confidence: number;
-  warnings?: string[];
+  warnings?: string[] | undefined;
   rawText: string;
 }
 
@@ -53,7 +71,7 @@ export function parseAmount(text: string): number | null {
 
   for (const pattern of patterns) {
     const match = text.match(pattern);
-    if (match) {
+    if (match && match[1]) {
       // Remove commas and parse as paise (inr * 100)
       const amountStr = match[1].replace(/,/g, '');
       return parseFloat(amountStr);
@@ -109,7 +127,7 @@ export function extractMerchant(text: string): string | null {
 
   for (const pattern of upiPatterns) {
     const match = text.match(pattern);
-    if (match) {
+    if (match && match[1]) {
       return match[1].trim();
     }
   }
@@ -122,7 +140,7 @@ export function extractMerchant(text: string): string | null {
 
   for (const pattern of bankPatterns) {
     const match = text.match(pattern);
-    if (match) {
+    if (match && match[1]) {
       return match[1].trim();
     }
   }
@@ -144,7 +162,7 @@ export function extractReferenceId(text: string): string | null {
 
   for (const pattern of patterns) {
     const match = text.match(pattern);
-    if (match) {
+    if (match && match[1]) {
       return match[1].trim().toUpperCase();
     }
   }
@@ -177,7 +195,7 @@ export function detectProvider(text: string): string | null {
 /**
  * Detect transaction status from SMS
  */
-export function detectStatus(text: string): TransactionStatus {
+export function detectStatus(text: string): LegacySmsStatus {
   const lower = text.toLowerCase();
 
   if (lower.includes('failed') || lower.includes('declined') || lower.includes('error')) {
@@ -217,25 +235,25 @@ export function parseDate(text: string): { date: string; time: string } | null {
           september: 8, october: 9, november: 10, december: 11,
         };
         const month = monthNames[match[2].toLowerCase() as keyof typeof monthNames];
-        const day = parseInt(match[1]);
-        dateStr = new Date(now.getFullYear(), month, day).toISOString().split('T')[0];
+        const day = parseInt(match[1] ?? '1', 10);
+        dateStr = new Date(now.getFullYear(), month, day).toISOString().split('T')[0] ?? '';
       } else {
         // dd/mm/yyyy or similar
-        dateStr = `${match[3].slice(-2)}-${match[2]}-${match[1]}`;
+        dateStr = `${(match[3] ?? '').slice(-2)}-${match[2] ?? ''}-${match[1] ?? ''}`;
       }
 
       return {
         date: dateStr,
-        time: new Date().toISOString().split('T')[1].split('.')[0],
+        time: new Date().toISOString().split('T')[1]?.split('.')[0] ?? '',
       };
     }
   }
 
   // Default to today
-  const today = new Date().toISOString().split('T')[0];
+  const today = new Date().toISOString().split('T')[0] ?? '';
   return {
     date: today,
-    time: new Date().toISOString().split('T')[1].split('.')[0],
+    time: new Date().toISOString().split('T')[1]?.split('.')[0] ?? '',
   };
 }
 
@@ -283,8 +301,8 @@ export function parseSms(text: string): SmsParseResult {
         amount: amount!,
         currency: 'INR',
         type: type!,
-        date: dateInfo?.date || new Date().toISOString().split('T')[0],
-        time: dateInfo?.time || new Date().toISOString().split('T')[1].split('.')[0],
+        date: dateInfo?.date || new Date().toISOString().split('T')[0] || '',
+        time: dateInfo?.time || new Date().toISOString().split('T')[1]?.split('.')[0] || '',
         merchant: merchant!,
         category: 'Other', // Default, will be categorized later
         referenceId: referenceId || '',
@@ -311,10 +329,10 @@ export function parseSms(text: string): SmsParseResult {
  * Import multiple SMS messages
  */
 export function parseMultipleSms(messages: SmsMessage[]): {
-  transactions: Partial<Transaction>[];
+  transactions: Array<Partial<ParsedSmsTransaction> & { _hasRefId?: boolean; _rawText?: string }>;
   errors: Array<{ index: number; message: string }>;
 } {
-  const transactions: Partial<Transaction>[] = [];
+  const transactions: Array<Partial<ParsedSmsTransaction> & { _hasRefId?: boolean; _rawText?: string }> = [];
   const errors: Array<{ index: number; message: string }> = [];
 
   messages.forEach((msg, index) => {
@@ -358,7 +376,7 @@ export function parseMultipleSms(messages: SmsMessage[]): {
 export function isDuplicate(
   transaction: { amount: number; merchant: string; date: string },
   existing: { amount: number; merchant: string; date: string }[],
-  thresholdMs = 24 * 60 * 60 * 1000 // 24 hours
+  _thresholdMs = 24 * 60 * 60 * 1000 // 24 hours
 ): boolean {
   return existing.some((t) => {
     const amountMatch = Math.abs(t.amount - transaction.amount) < 1; // Same amount (within 1 unit)

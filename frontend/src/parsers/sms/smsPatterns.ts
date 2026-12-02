@@ -21,7 +21,7 @@ export const TRANSACTION_TYPE_PATTERNS = {
 export const STATUS_PATTERNS = {
   completed: [
     /\b(payment successful|transaction successful|completed|success)\b/i,
-    /\b(ref\s+no\.?\s*\d+/i,
+    /\b(ref\s+no\.?\s*\d+)/i,
   ],
   pending: [
     /\b(pending|in progress|processing|awaiting)\b/i,

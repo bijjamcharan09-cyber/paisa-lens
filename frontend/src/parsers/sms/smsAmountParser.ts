@@ -5,14 +5,14 @@ export function extractAmount(text: string): { amount: number; currency: string 
 
   for (const pattern of AMOUNT_PATTERNS) {
     const match = text.match(pattern);
-    if (match) {
+    if (match && match[1]) {
       let amountStr = match[1];
       amountStr = amountStr.replace(/,/g, '');
 
       const amount = parseFloat(amountStr);
       if (!isNaN(amount) && amount > 0) {
         const currencyMatch = text.match(new RegExp(`(${CURRENCY_SYMBOLS.join('|')})`, 'i'));
-        const currency = currencyMatch ? currencyMatch[1].toUpperCase() : '₹';
+        const currency = currencyMatch?.[1] ? currencyMatch[1].toUpperCase() : '₹';
 
         return { amount, currency };
       }
@@ -24,6 +24,7 @@ export function extractAmount(text: string): { amount: number; currency: string 
   const candidates: number[] = [];
 
   while ((match = amountPattern.exec(text)) !== null) {
+    if (!match[1]) continue;
     const val = parseFloat(match[1].replace(/,/g, ''));
     if (val > 0 && val < 10000000) {
       candidates.push(val);
@@ -34,7 +35,7 @@ export function extractAmount(text: string): { amount: number; currency: string 
     const sorted = candidates.sort((a, b) => b - a);
 
     const amountMatch = text.match(/\b(?:rs\.?|inr|₹)\s*\d+/i);
-    if (amountMatch) {
+    if (amountMatch && sorted[0] !== undefined) {
       return {
         amount: sorted[0],
         currency: '₹',

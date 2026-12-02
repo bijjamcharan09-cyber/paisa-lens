@@ -1,27 +1,26 @@
+import { extractAmount } from './smsAmountParser';
+import { extractDate } from './smsDateParser';
 import {
-  extractAmount,
-  extractDate,
   determineTransactionType,
   determineStatus,
   validateSmsContent,
   hasTransactionIndicators,
+} from './smsValidator';
+import {
   MERCHANT_PATTERNS,
   REFERENCE_ID_PATTERNS,
   PROVIDER_PATTERNS,
-  normalizeMerchant,
-} from '../sms';
-import { SmsTransaction, SmsParseResult, SmsClassification, Provider, SmsFileContent } from '@/types/sms';
+} from './smsPatterns';
+import { SmsTransaction, SmsParseResult, SmsClassification, Provider } from '@/types/sms';
 
 export function classifySms(text: string): SmsClassification {
-  const lower = text.toLowerCase();
-
-  for (const pattern of PROVIDER_PATTERNS.phonepe) {
+  for (const pattern of PROVIDER_PATTERNS.phonepe ?? []) {
     if (pattern.test(text)) {
       return { type: 'valid_debit', confidence: 0.9 };
     }
   }
 
-  for (const pattern of PROVIDER_PATTERNS.generic_upi) {
+  for (const pattern of PROVIDER_PATTERNS.generic_upi ?? []) {
     if (pattern.test(text)) {
       return { type: 'valid_debit', confidence: 0.85 };
     }

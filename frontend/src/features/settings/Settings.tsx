@@ -1,6 +1,4 @@
-import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Switch';
 import { Label } from '@/components/ui/Label';
 
@@ -86,3 +84,5 @@ export function Settings() {
     </div>
   );
 }
+
+export default Settings;

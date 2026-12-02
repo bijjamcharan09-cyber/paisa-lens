@@ -19,39 +19,15 @@ export class PaisaLensDB extends Dexie {
   settings!: Dexie.Table<SettingsTable, string>;
 
   constructor() {
-    super('PaisaLensDB', {
-      version: 1,
-      transactions: {
-        primKey: 'id',
-        indexes: [
-          '[transactionDate+transactionType]',
-          '[transactionDate+categoryId]',
-          '[transactionDate+paymentMethod]',
-          'transactionDate',
-          'transactionType',
-          'categoryId',
-          'paymentMethod',
-          'status',
-          'merchant',
-          'isUserVerified',
-          'referenceId',
-        ],
-      },
-      categories: {
-        primKey: 'id',
-        indexes: ['name', 'isDefault'],
-      },
-      merchantMappings: {
-        primKey: 'id',
-        indexes: ['normalizedMerchant', 'categoryId', 'createdAt'],
-      },
-      models: {
-        primKey: 'id',
-        indexes: ['name', 'lastUsed'],
-      },
-      settings: {
-        primKey: 'key',
-      },
+    super('PaisaLensDB');
+
+    this.version(1).stores({
+      transactions:
+        'id, [transactionDate+transactionType], [transactionDate+categoryId], [transactionDate+paymentMethod], transactionDate, transactionType, categoryId, paymentMethod, status, merchant, isUserVerified, referenceId',
+      categories: 'id, name, isDefault',
+      merchantMappings: 'id, normalizedMerchant, categoryId, createdAt',
+      models: 'id, name, lastUsed',
+      settings: 'key',
     });
 
     this.transactions = this.table('transactions');
@@ -60,13 +36,8 @@ export class PaisaLensDB extends Dexie {
     this.models = this.table('models');
     this.settings = this.table('settings');
 
-    this.on('creating', async (object, _context) => {
-      if (object.table === 'categories' && !object.isNewObject) {
-        const existingCount = await this.categories.count();
-        if (existingCount === 0) {
-          await this.seedCategories();
-        }
-      }
+    this.on('populate', async () => {
+      await this.seedCategories();
     });
   }
 
@@ -114,12 +85,12 @@ export class PaisaLensDB extends Dexie {
       return settings;
     }
     const defaultSettings = await this.getDefaultSettings();
-    await this.settings.put('default', defaultSettings);
+    await this.settings.put(defaultSettings, 'default');
     return defaultSettings;
   }
 
   async updateSettings(settings: Settings): Promise<void> {
-    await this.settings.put('default', settings);
+    await this.settings.put(settings, 'default');
   }
 }
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Link } from 'react-router-dom';
 import { db } from '@/core/database/db';
@@ -223,3 +223,5 @@ export function Dashboard() {
     </div>
   );
 }
+
+export default Dashboard;

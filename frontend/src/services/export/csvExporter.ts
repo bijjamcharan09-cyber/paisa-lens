@@ -40,7 +40,7 @@ export class CsvExporter {
 
     switch (format) {
       case 'iso':
-        return date.toISOString().split('T')[0];
+        return date.toISOString().split('T')[0] ?? '';
       case 'dd-mm-yyyy':
         return `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
       case 'local':

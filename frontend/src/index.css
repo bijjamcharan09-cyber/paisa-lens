@@ -68,7 +68,7 @@ html {
 
 /* Remove default button styles */
 button {
-  @apply font-inherit;
+  font: inherit;
 }
 
 /* Custom scrollbar */

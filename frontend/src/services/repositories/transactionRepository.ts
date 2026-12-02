@@ -152,7 +152,7 @@ export class TransactionRepository {
         .limit(5)
         .toArray();
 
-      return potential.map(t => ({
+      return potential.map(() => ({
         isDuplicate: true,
         reason: 'Similar transaction (amount, merchant, date)',
         confidence: 0.7

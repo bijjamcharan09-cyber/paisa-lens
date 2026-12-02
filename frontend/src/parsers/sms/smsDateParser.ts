@@ -33,33 +33,33 @@ export function extractDate(text: string): { date: string; time: string | null }
         const time = match[4] || null;
 
         const isoDate = new Date(year, month - 1, day);
-        dateStr = isoDate.toISOString().split('T')[0];
+        dateStr = isoDate.toISOString().split('T')[0] ?? '';
 
         return { date: dateStr, time };
       } else if (pattern.source.includes('20\\d{2}')) {
-        const day = parseInt(match[1], 10);
-        const month = parseInt(match[2], 10);
-        const year = parseInt(match[3], 10);
+        const day = parseInt(match[1] ?? '1', 10);
+        const month = parseInt(match[2] ?? '1', 10);
+        let year = parseInt(match[3] ?? '2024', 10);
 
         if (year < 100) {
           year += 2000;
         }
 
         const isoDate = new Date(year, month - 1, day);
-        dateStr = isoDate.toISOString().split('T')[0];
+        dateStr = isoDate.toISOString().split('T')[0] ?? '';
 
         return { date: dateStr, time: null };
       } else {
-        const day = parseInt(match[1], 10);
-        const month = parseInt(match[2], 10);
-        const year = parseInt(match[3], 10);
+        const day = parseInt(match[1] ?? '1', 10);
+        const month = parseInt(match[2] ?? '1', 10);
+        let year = parseInt(match[3] ?? '2024', 10);
 
         if (year < 100) {
           year += 2000;
         }
 
         const isoDate = new Date(year, month - 1, day);
-        dateStr = isoDate.toISOString().split('T')[0];
+        dateStr = isoDate.toISOString().split('T')[0] ?? '';
 
         return { date: dateStr, time: null };
       }
@@ -73,7 +73,7 @@ export function extractDate(text: string): { date: string; time: string | null }
 
   for (const pattern of todayPatterns) {
     if (pattern.test(text)) {
-      return { date: new Date().toISOString().split('T')[0], time: null };
+      return { date: new Date().toISOString().split('T')[0] ?? '', time: null };
     }
   }
 
@@ -82,5 +82,5 @@ export function extractDate(text: string): { date: string; time: string | null }
 
 export function parseDateString(dateStr: string): string {
   const date = new Date(dateStr);
-  return date.toISOString().split('T')[0];
+  return date.toISOString().split('T')[0] ?? '';
 }

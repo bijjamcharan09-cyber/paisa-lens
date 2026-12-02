@@ -1,36 +1,36 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Label } from '@/components/ui/Label';
 import { Switch } from '@/components/ui/Switch';
 import { Textarea } from '@/components/ui/Textarea';
-import { Transaction, Category, PaymentMethod, TransactionStatus, TransactionType } from '@/types';
+import { Transaction, PaymentMethod, TransactionStatus, TransactionType } from '@/types';
 import { db } from '@/core/database/db';
 import { validateTransaction } from '@/services/validators/transactionValidator';
 
 interface TransactionFormProps {
   open: boolean;
   onClose: () => void;
-  transaction?: Omit<Transaction, 'id'> | Transaction;
-  onSave: (transaction: Transaction) => void;
+  transaction?: Omit<Transaction, 'id'> | Transaction | undefined;
+  onSave: (transaction: Transaction | Omit<Transaction, 'id'>) => void;
 }
 
+type TransactionFormData = {
+  [K in keyof Omit<Transaction, 'id'>]?: Omit<Transaction, 'id'>[K] | undefined;
+};
+
 const PAYMENT_METHODS: PaymentMethod[] = ['UPI', 'Bank', 'Cash', 'Other'];
-const TRANSACTION_TYPES: TransactionType[] = ['debit', 'credit'];
 const TRANSACTION_STATUSES: TransactionStatus[] = ['completed', 'pending', 'failed'];
 
 export function TransactionForm({ open, onClose, transaction, onSave }: TransactionFormProps) {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const [formData, setFormData] = useState<Partial<Omit<Transaction, 'id'>>>({
+  const [formData, setFormData] = useState<TransactionFormData>({
     amount: 0,
     merchant: '',
     transactionType: 'debit',
     paymentMethod: 'UPI',
     status: 'completed',
     currency: 'INR',
-    transactionDate: new Date().toISOString().split('T')[0],
+    transactionDate: new Date().toISOString().split('T')[0] ?? '',
     isUserVerified: true,
   });
 
@@ -38,15 +38,7 @@ export function TransactionForm({ open, onClose, transaction, onSave }: Transact
   const [warnings, setWarnings] = useState<string[]>([]);
 
   useEffect(() => {
-    const loadCategories = async () => {
-      setLoading(true);
-      const cats = await db.categories.orderBy('name').toArray();
-      setCategories(cats);
-      setLoading(false);
-    };
-
     if (open) {
-      loadCategories();
       if (transaction) {
         const isEdit = 'id' in transaction;
         setFormData({
@@ -57,7 +49,7 @@ export function TransactionForm({ open, onClose, transaction, onSave }: Transact
           paymentMethod: transaction.paymentMethod,
           status: transaction.status,
           currency: transaction.currency,
-          transactionDate: new Date(transaction.transactionDate).toISOString().split('T')[0],
+          transactionDate: new Date(transaction.transactionDate).toISOString().split('T')[0] ?? '',
           referenceId: transaction.referenceId,
           provider: transaction.provider,
           isUserVerified: true,
@@ -70,7 +62,7 @@ export function TransactionForm({ open, onClose, transaction, onSave }: Transact
           paymentMethod: 'UPI',
           status: 'completed',
           currency: 'INR',
-          transactionDate: new Date().toISOString().split('T')[0],
+          transactionDate: new Date().toISOString().split('T')[0] ?? '',
           isUserVerified: true,
         });
       }
@@ -79,12 +71,12 @@ export function TransactionForm({ open, onClose, transaction, onSave }: Transact
     }
   }, [open, transaction]);
 
-  const handleInputChange = (field: keyof typeof formData, value: any) => {
+  const handleInputChange = (field: keyof TransactionFormData, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   const handleSubmit = async () => {
-    const validation = validateTransaction(formData);
+    const validation = validateTransaction(formData as Partial<Transaction>);
     setErrors(validation.errors);
     setWarnings(validation.warnings);
 

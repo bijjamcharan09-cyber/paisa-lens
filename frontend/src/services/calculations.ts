@@ -1,4 +1,4 @@
-import { Transaction, Category, AnalysisResult, TransactionType, TransactionStatus } from '@/types';
+import { Transaction, Category, AnalysisResult, TransactionType } from '@/types';
 
 export class FinancialCalculator {
   private static INR_PAISA_MULTIPLIER = 100;
@@ -83,7 +83,7 @@ export class FinancialCalculator {
     );
 
     for (const t of expenses) {
-      const date = new Date(t.transactionDate).toISOString().split('T')[0];
+      const date = new Date(t.transactionDate).toISOString().split('T')[0] ?? '';
       const current = totals.get(date) || 0;
       totals.set(date, current + t.amount);
     }
@@ -103,7 +103,7 @@ export class FinancialCalculator {
       const date = new Date(t.transactionDate);
       const weekStart = new Date(date);
       weekStart.setDate(date.getDate() - date.getDay());
-      const weekKey = weekStart.toISOString().split('T')[0];
+      const weekKey = weekStart.toISOString().split('T')[0] ?? '';
 
       const current = totals.get(weekKey) || 0;
       totals.set(weekKey, current + t.amount);
@@ -175,7 +175,7 @@ export class FinancialCalculator {
     const dailyMap = new Map<string, { debit: number; credit: number }>();
 
     for (const t of transactions.filter(t => t.status === 'completed')) {
-      const date = new Date(t.transactionDate).toISOString().split('T')[0];
+      const date = new Date(t.transactionDate).toISOString().split('T')[0] ?? '';
       if (!dailyMap.has(date)) {
         dailyMap.set(date, { debit: 0, credit: 0 });
       }
@@ -197,9 +197,6 @@ export class FinancialCalculator {
     });
 
     dailyTrends.sort((a, b) => a.date.localeCompare(b.date));
-
-    const pendingTransactions = transactions.filter(t => t.status === 'pending');
-    const failedTransactions = transactions.filter(t => t.status === 'failed');
 
     const uncategorizedCount = transactions.filter(
       t => !t.categoryId && t.status === 'completed'

@@ -1,12 +1,10 @@
 import { parseSms } from '@/parsers/sms/smsParser';
-import { SmsTransaction, SmsParseResult, ImportSummary, SmsFileContent } from '@/types/sms';
+import { SmsTransaction, SmsParseResult, ImportSummary } from '@/types/sms';
 import { FileReaderService } from '@/services/parsers/fileReaderService';
 import { db } from '@/core/database/db';
 import { Transaction } from '@/types';
-import { validateTransaction } from '@/services/validators/transactionValidator';
 
 export class SmsImportService {
-  private static readonly BATCH_SIZE = 50;
 
   static async importFromFile(file: File): Promise<ImportSummary> {
     try {
@@ -110,7 +108,7 @@ export class SmsImportService {
 
     const potentialDuplicates = await db.transactions
       .where('merchant')
-      .equals(transaction.merchant)
+      .equals(transaction.merchant || '')
       .and((t) => t.amount === transaction.amount && t.transactionDate === transaction.transactionDate)
       .toArray();
 
@@ -131,17 +129,16 @@ export class SmsImportService {
       merchant: transaction.merchant || 'Unknown',
       description: '',
       transactionDate: transaction.transactionDate,
-      transactionTime: transaction.transactionTime || '',
       referenceId: transaction.referenceId || '',
       provider: transaction.provider,
       paymentMethod: transaction.paymentMethod,
       transactionType: transaction.type,
-      status: transaction.status,
+      status: transaction.status === 'in_progress' ? 'pending' : transaction.status,
       isUserVerified: true,
       categoryId: '',
       createdAt: now,
       updatedAt: now,
-      source: 'sms',
+      source: 'sms_import',
       confidence: 0.85,
     };
   }

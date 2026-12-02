@@ -24,7 +24,7 @@ let modelLoadError: string | undefined;
 let modelLoadProgress = 0;
 
 export const aiService: AICategorizationService = {
-  async categorize(transaction: Transaction): Promise<CategoryResult | null> {
+  async categorize(_transaction: Transaction): Promise<CategoryResult | null> {
     if (!aiEnabled || !modelLoaded) {
       return null;
     }
@@ -47,7 +47,7 @@ export const aiService: AICategorizationService = {
     return {
       loaded: modelLoaded,
       progress: modelLoadProgress,
-      error: modelLoadError,
+      ...(modelLoadError !== undefined ? { error: modelLoadError } : {}),
     };
   },
 };
@@ -72,19 +72,19 @@ export function updateModelProgress(progress: number): void {
 
 // Rule-based categorization fallback
 export const ruleBasedCategorizer = {
-  categorize(merchant: string): Category | null {
+  categorize(merchant: string): string | null {
     const normalized = merchant.toLowerCase().trim();
 
-    const rules: [string[], Category][] = [
-      (['domino', 'pizza', 'food', 'rest', 'restaurant', 'cafe', 'coffee', 'diner', 'eatery'], 'Food & Dining'),
-      (['reliance', 'big bazaar', 'd-mart', 'spar', 'grocery', 'supermarket'], 'Groceries'),
-      (['uber', 'ola', 'taxi', 'cab', 'auto', 'train', 'bus', 'flight'], 'Transportation'),
-      (['shell', 'iocl', 'bp', 'petrol', 'fuel', 'diesel'], 'Fuel'),
-      (['nike', 'adidas', 'republic', 'myntra', 'flipkart', 'amazon', 'shop'], 'Shopping'),
-      (['netflix', 'spotify', 'youtube', 'amazon prime', 'zomato', 'swiggy'], 'Entertainment'),
-      (['apollo', 'pharmacy', 'medlife', 'pharmacy'], 'Healthcare'),
-      (['upsc', 'gate', 'jee', 'neet', 'coaching', 'tuition'], 'Education'),
-      (['electricity', 'water', 'gas', 'bill', 'rent', 'loan'], 'Bills & Utilities'),
+    const rules: [string[], Category['name']][] = [
+      [['domino', 'pizza', 'food', 'rest', 'restaurant', 'cafe', 'coffee', 'diner', 'eatery'], 'Food & Dining'],
+      [['reliance', 'big bazaar', 'd-mart', 'spar', 'grocery', 'supermarket'], 'Groceries'],
+      [['uber', 'ola', 'taxi', 'cab', 'auto', 'train', 'bus', 'flight'], 'Transportation'],
+      [['shell', 'iocl', 'bp', 'petrol', 'fuel', 'diesel'], 'Fuel'],
+      [['nike', 'adidas', 'republic', 'myntra', 'flipkart', 'amazon', 'shop'], 'Shopping'],
+      [['netflix', 'spotify', 'youtube', 'amazon prime', 'zomato', 'swiggy'], 'Entertainment'],
+      [['apollo', 'pharmacy', 'medlife', 'pharmacy'], 'Healthcare'],
+      [['upsc', 'gate', 'jee', 'neet', 'coaching', 'tuition'], 'Education'],
+      [['electricity', 'water', 'gas', 'bill', 'rent', 'loan'], 'Bills & Utilities'],
     ];
 
     for (const [keywords, category] of rules) {

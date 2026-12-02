@@ -50,30 +50,23 @@ export function SmsImport() {
     }
   };
 
-  const handleSampleData = () => {
+  const handleSampleData = async () => {
     const sampleMessages = SmsImportService.getSampleSmsMessages();
-    const results = sampleMessages.map((msg, index) => ({
-      success: true,
-      transaction: null,
-      confidence: 0.85,
-      warnings: [],
-      rawText: msg,
-    }));
-
-    for (let i = 0; i < sampleMessages.length; i++) {
-      try {
-        const result = SmsImportService.importFromText(sampleMessages[i]);
-        results[i] = result;
-      } catch {
-        results[i] = {
-          success: false,
-          error: 'Parse failed',
-          confidence: 0,
-          warnings: [],
-          rawText: sampleMessages[i],
-        };
-      }
-    }
+    const results: SmsParseResult[] = await Promise.all(
+      sampleMessages.map(async (msg) => {
+        try {
+          return await SmsImportService.importFromText(msg);
+        } catch {
+          return {
+            success: false,
+            error: 'Parse failed',
+            confidence: 0,
+            warnings: [],
+            rawText: msg,
+          };
+        }
+      })
+    );
 
     setParsedResults(results);
     setShowPreview(true);
@@ -107,19 +100,6 @@ export function SmsImport() {
 
   const formatCurrencyDisplay = (amount: number) => {
     return FinancialCalculator.formatINR(amount);
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'completed':
-        return 'text-green-600';
-      case 'pending':
-        return 'text-yellow-600';
-      case 'failed':
-        return 'text-red-600';
-      default:
-        return 'text-gray-600';
-    }
   };
 
   if (showPreview && !importSummary && parsedResults.length > 0) {
@@ -401,3 +381,5 @@ export function SmsImport() {
     </div>
   );
 }
+
+export default SmsImport;

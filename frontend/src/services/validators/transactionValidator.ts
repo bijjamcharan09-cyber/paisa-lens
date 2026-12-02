@@ -1,4 +1,4 @@
-import { Transaction, PaymentMethod, TransactionType, TransactionStatus } from '@/types';
+import { Transaction } from '@/types';
 
 export interface ValidationResult {
   isValid: boolean;

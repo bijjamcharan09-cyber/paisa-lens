@@ -19,6 +19,7 @@ export class FileReaderService {
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
+      if (!line) continue;
       if (i === 0) {
         const firstCol = line.split(',')[0]?.toLowerCase();
         if (firstCol?.includes('message') || firstCol?.includes('sms') || firstCol?.includes('text')) {
@@ -30,7 +31,7 @@ export class FileReaderService {
 
       let smsText = '';
       for (let j = 0; j < parts.length; j++) {
-        const part = parts[j].trim();
+        const part = (parts[j] ?? '').trim();
         const cleanPart = part.replace(/^["']|["']$/g, '');
 
         if (j === 0) {
@@ -62,22 +63,22 @@ export class FileReaderService {
     const smsPattern1 = /<sms[^>]*>([^<]*)<\/sms>/gi;
     let match;
     while ((match = smsPattern1.exec(text)) !== null) {
-      messages.push(match[1]);
+      if (match[1]) messages.push(match[1]);
     }
 
     const smsPattern2 = /<message[^>]*>([^<]*)<\/message>/gi;
     while ((match = smsPattern2.exec(text)) !== null) {
-      messages.push(match[1]);
+      if (match[1]) messages.push(match[1]);
     }
 
     const bodyPattern = /<body[^>]*>([^<]*)<\/body>/gi;
     while ((match = bodyPattern.exec(text)) !== null) {
-      messages.push(match[1]);
+      if (match[1]) messages.push(match[1]);
     }
 
     const contentPattern = /<content[^>]*>([^<]*)<\/content>/gi;
     while ((match = contentPattern.exec(text)) !== null) {
-      messages.push(match[1]);
+      if (match[1]) messages.push(match[1]);
     }
 
     if (messages.length === 0) {
@@ -85,7 +86,7 @@ export class FileReaderService {
       let genericMatchResult;
       while ((genericMatchResult = genericMatch.exec(text)) !== null) {
         const content = genericMatchResult[1];
-        if (content.length > 20 && !content.startsWith('<?xml') && !content.startsWith('<')) {
+        if (content && content.length > 20 && !content.startsWith('<?xml') && !content.startsWith('<')) {
           messages.push(content);
         }
       }

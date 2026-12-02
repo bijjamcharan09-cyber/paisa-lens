@@ -1,13 +1,15 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import tsconfigPaths from 'vite-tsconfig-paths';
 
 export default defineConfig({
   plugins: [
     react(),
+    tsconfigPaths(),
     VitePWA({
       registerType: 'autoUpdate',
-      injectManifest: false,
+      strategies: 'generateSW',
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,jpg}'],
         runtimeCaching: [

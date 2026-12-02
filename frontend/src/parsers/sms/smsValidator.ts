@@ -90,8 +90,6 @@ export function determineTransactionType(text: string): 'debit' | 'credit' | nul
 }
 
 export function determineStatus(text: string): 'completed' | 'pending' | 'failed' | 'in_progress' {
-  const lower = text.toLowerCase();
-
   for (const pattern of STATUS_PATTERNS.failed) {
     if (pattern.test(text)) return 'failed';
   }

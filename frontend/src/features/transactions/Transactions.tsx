@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
+import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { TransactionForm } from '@/components/transactions/TransactionForm';
 import { Transaction, Category, PaymentMethod, TransactionStatus, TransactionType, SortOption } from '@/types';
@@ -148,28 +148,9 @@ export function Transactions() {
     }
   };
 
-  const handleDeleteTransaction = async (id: string) => {
-    try {
-      await db.transactions.delete(id);
-      setTransactions(prev => prev.filter(t => t.id !== id));
-      toast.success('Transaction deleted');
-    } catch (error) {
-      console.error('Error deleting transaction:', error);
-      toast.error('Failed to delete transaction');
-    }
-  };
-
   const getCategoryName = (categoryId: string) => {
     return categories.find(c => c.id === categoryId)?.name || 'Other';
   };
-
-  const totalDebits = transactions.filter(t =>
-    t.transactionType === 'debit' && t.status === 'completed'
-  ).reduce((sum, t) => sum + t.amount, 0);
-
-  const totalCredits = transactions.filter(t =>
-    t.transactionType === 'credit' && t.status === 'completed'
-  ).reduce((sum, t) => sum + t.amount, 0);
 
   const completedCount = transactions.filter(t => t.status === 'completed').length;
   const pendingCount = transactions.filter(t => t.status === 'pending').length;
@@ -253,7 +234,7 @@ export function Transactions() {
             onClick={() => setSort(prev => {
               const current = SORT_OPTIONS.indexOf(SORT_OPTIONS.find(s => s.value === prev)!);
               const next = SORT_OPTIONS[(current + 1) % SORT_OPTIONS.length];
-              return next.value;
+              return next?.value ?? prev;
             })}
           >
             <ArrowUpDown className="h-4 w-4 mr-2" />
@@ -302,7 +283,6 @@ export function Transactions() {
         <div className="space-y-3">
           {filteredTransactions.map((transaction) => {
             const isDebit = transaction.transactionType === 'debit';
-            const isBalanced = isDebit ? totalDebits : 0;
 
             return (
               <Card key={transaction.id} className="hover:shadow-md transition-shadow">
@@ -365,3 +345,5 @@ export function Transactions() {
     </div>
   );
 }
+
+export default Transactions;

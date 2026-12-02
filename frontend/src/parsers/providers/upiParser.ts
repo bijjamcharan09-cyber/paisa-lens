@@ -1,11 +1,7 @@
-import {
-  extractAmount,
-  extractDate,
-  determineTransactionType,
-  determineStatus,
-  TRANSACTION_TYPE_PATTERNS,
-  MERCHANT_PATTERNS,
-} from '../sms';
+import { extractAmount } from '../sms/smsAmountParser';
+import { extractDate } from '../sms/smsDateParser';
+import { determineTransactionType, determineStatus } from '../sms/smsValidator';
+import { MERCHANT_PATTERNS } from '../sms/smsPatterns';
 import { SmsTransaction } from '@/types/sms';
 
 export function parseUpiSms(text: string): SmsTransaction | null {
@@ -31,14 +27,14 @@ export function parseUpiSms(text: string): SmsTransaction | null {
   }
 
   const referenceMatch = text.match(/\b(?:ref\.?\s*no\.?|utr\s*no\.?|txn\s+id|order\s+id)\s*:?\s*([a-zA-Z0-9]{6,})/i);
-  const referenceId = referenceMatch ? referenceMatch[1].trim() : null;
+  const referenceId = referenceMatch?.[1] ? referenceMatch[1].trim() : null;
 
   return {
     amount: amountResult.amount,
     currency: amountResult.currency,
     type,
     merchant,
-    transactionDate: dateResult?.date || new Date().toISOString().split('T')[0],
+    transactionDate: dateResult?.date || new Date().toISOString().split('T')[0] || '',
     transactionTime: dateResult?.time || null,
     referenceId,
     provider: 'generic_upi',

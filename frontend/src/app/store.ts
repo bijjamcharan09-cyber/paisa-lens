@@ -4,7 +4,7 @@ import {
   PayloadAction,
   createAsyncThunk,
 } from '@reduxjs/toolkit';
-import { Transaction, Settings, Category, TransactionFilters, SortOption } from '@/types';
+import { Transaction, Settings, TransactionFilters, SortOption } from '@/types';
 import { db } from '@/core/database/db';
 
 export const loadTransactions = createAsyncThunk(
@@ -126,10 +126,10 @@ const settingsSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    builder.addCase(loadSettings.fulfilled, (state, action) => {
+    builder.addCase(loadSettings.fulfilled, (_state, action) => {
       return action.payload;
     });
-    builder.addCase(updateSettings.fulfilled, (state, action) => {
+    builder.addCase(updateSettings.fulfilled, (_state, action) => {
       return action.payload;
     });
   },
