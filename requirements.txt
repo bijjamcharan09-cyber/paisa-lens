@@ -1,0 +1,5 @@
+# Root production runtime dependencies for Railway/Railpack auto-detection
+# (kept aligned with backend/requirements.txt and pyproject.toml)
+flask>=3.0.0
+flask-cors>=4.0.0
+gunicorn>=21.0.0

@@ -1,8 +1,8 @@
 [build]
-buildCommand = "pip install -r backend/requirements.txt"
+builder = "RAILPACK"
 
 [deploy]
-startCommand = "gunicorn -c backend/gunicorn.conf.py backend.app:application"
+startCommand = "python -m gunicorn -c backend/gunicorn.conf.py backend.app:application"
 healthcheckPath = "/api/health"
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 5
