@@ -12,6 +12,17 @@ def client():
         yield client
 
 
+def test_root_endpoint(client):
+    """Test the root backend index endpoint."""
+    response = client.get('/')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert data['service'] == 'PaisaLens Backend'
+    assert data['status'] == 'healthy'
+    assert data['endpoints']['health'] == '/api/health'
+    assert data['endpoints']['metadata'] == '/api/metadata'
+
+
 def test_health_check(client):
     """Test the health check endpoint."""
     response = client.get('/api/health')

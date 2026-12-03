@@ -13,6 +13,7 @@ interface TransactionFormProps {
   onClose: () => void;
   transaction?: Omit<Transaction, 'id'> | Transaction | undefined;
   onSave: (transaction: Transaction | Omit<Transaction, 'id'>) => void;
+  onDelete?: (id: string) => void;
 }
 
 type TransactionFormData = {
@@ -22,7 +23,7 @@ type TransactionFormData = {
 const PAYMENT_METHODS: PaymentMethod[] = ['UPI', 'Bank', 'Cash', 'Other'];
 const TRANSACTION_STATUSES: TransactionStatus[] = ['completed', 'pending', 'failed'];
 
-export function TransactionForm({ open, onClose, transaction, onSave }: TransactionFormProps) {
+export function TransactionForm({ open, onClose, transaction, onSave, onDelete }: TransactionFormProps) {
   const [formData, setFormData] = useState<TransactionFormData>({
     amount: 0,
     merchant: '',
@@ -99,8 +100,11 @@ export function TransactionForm({ open, onClose, transaction, onSave }: Transact
 
   const handleDelete = async () => {
     if (transaction && 'id' in transaction) {
-      await db.transactions.delete(transaction.id);
-      onSave({} as Transaction);
+      if (onDelete) {
+        onDelete(transaction.id);
+      } else {
+        await db.transactions.delete(transaction.id);
+      }
       onClose();
     }
   };

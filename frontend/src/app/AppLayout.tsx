@@ -7,7 +7,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navigation />
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 overflow-y-auto pt-16">
         {children ?? <Outlet />}
       </main>
       <Toaster

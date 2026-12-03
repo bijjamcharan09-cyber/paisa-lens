@@ -116,6 +116,7 @@ export function Transactions() {
       const newTransaction: Transaction = {
         ...transaction,
         id,
+        source: transaction.source ?? 'manual',
         createdAt: now,
         updatedAt: now,
         isUserVerified: true,
@@ -145,6 +146,17 @@ export function Transactions() {
     } catch (error) {
       console.error('Error updating transaction:', error);
       toast.error('Failed to update transaction');
+    }
+  };
+
+  const handleDeleteTransaction = async (id: string) => {
+    try {
+      await db.transactions.delete(id);
+      setTransactions(prev => prev.filter(t => t.id !== id));
+      toast.success('Transaction deleted');
+    } catch (error) {
+      console.error('Error deleting transaction:', error);
+      toast.error('Failed to delete transaction');
     }
   };
 
@@ -181,13 +193,19 @@ export function Transactions() {
     <div className="p-4 md:p-6 lg:p-8">
       <TransactionForm
         open={showAddForm}
-        onClose={() => setShowAddForm(false)}
+        onClose={() => {
+          setShowAddForm(false);
+          setEditingTransaction(null);
+        }}
         onSave={(transaction) => {
           if ('id' in transaction && transaction.id) {
             handleUpdateTransaction(transaction);
           } else {
             handleAddTransaction(transaction as Omit<Transaction, 'id'>);
           }
+        }}
+        onDelete={(id) => {
+          void handleDeleteTransaction(id);
         }}
         transaction={editingTransaction || undefined}
       />
@@ -199,7 +217,10 @@ export function Transactions() {
             {completedCount} completed, {pendingCount} pending, {failedCount} failed
           </p>
         </div>
-        <Button onClick={() => setShowAddForm(true)}>
+        <Button onClick={() => {
+          setEditingTransaction(null);
+          setShowAddForm(true);
+        }}>
           <Plus className="h-4 w-4 mr-2" />
           Add Transaction
         </Button>

@@ -9,7 +9,9 @@ export interface MerchantMappingsTable extends MerchantMapping {}
 
 export interface ModelsTable extends ModelInfo {}
 
-export interface SettingsTable extends Settings {}
+export interface SettingsTable extends Settings {
+  key?: string;
+}
 
 export class PaisaLensDB extends Dexie {
   transactions!: Dexie.Table<TransactionsTable, string>;
@@ -80,17 +82,18 @@ export class PaisaLensDB extends Dexie {
   }
 
   async getSettings(): Promise<Settings> {
-    const settings = await this.settings.get('default');
-    if (settings) {
+    const record = await this.settings.get('default');
+    if (record) {
+      const { key: _key, ...settings } = record;
       return settings;
     }
     const defaultSettings = await this.getDefaultSettings();
-    await this.settings.put(defaultSettings, 'default');
+    await this.settings.put({ ...defaultSettings, key: 'default' });
     return defaultSettings;
   }
 
   async updateSettings(settings: Settings): Promise<void> {
-    await this.settings.put(settings, 'default');
+    await this.settings.put({ ...settings, key: 'default' });
   }
 }
 
